@@ -1,0 +1,6 @@
+{"type":"thread.started","thread_id":"synthetic-demo"}
+{"type":"turn.started"}
+{"type":"item.started","item":{"id":"test-1","type":"command_execution","command":"npm test","status":"in_progress"}}
+{"type":"item.completed","item":{"id":"test-1","type":"command_execution","command":"npm test","status":"completed","exit_code":0}}
+{"type":"item.completed","item":{"id":"edit-1","type":"file_change","changes":[{"path":"example.txt","kind":"update"}],"status":"completed"}}
+{"type":"turn.completed"}

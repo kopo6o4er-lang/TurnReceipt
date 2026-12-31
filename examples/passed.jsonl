@@ -1,0 +1,6 @@
+{"type":"thread.started","thread_id":"fixture-only"}
+{"type":"turn.started"}
+{"type":"item.completed","item":{"id":"item_1","type":"file_change","status":"completed"}}
+{"type":"item.started","item":{"id":"item_2","type":"command_execution","command":"npm test","status":"in_progress"}}
+{"type":"item.completed","item":{"id":"item_2","type":"command_execution","command":"npm test","exit_code":0,"status":"completed"}}
+{"type":"turn.completed","usage":{"input_tokens":0,"output_tokens":0}}
