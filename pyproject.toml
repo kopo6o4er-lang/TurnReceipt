@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "turnreceipt"
+version = "1.0.0rc1"
+description = "Privacy-minimized deterministic checks of Codex CLI JSONL execution evidence"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = []
+license = {file = "LICENSE"}
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Topic :: Software Development :: Testing",
+  "Operating System :: OS Independent",
+]
+
+[project.scripts]
+turnreceipt = "turnreceipt:main"
+
+[tool.setuptools]
+py-modules = ["turnreceipt"]
