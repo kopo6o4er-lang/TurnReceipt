@@ -1,10 +1,37 @@
-# TurnReceipt · 1.0.0rc1
+# TurnReceipt · 1.0.0rc2
 
 **Check the evidence behind a Codex testing claim, locally.**
 
 A successful test can become stale after a recorded code change. TurnReceipt checks an explicit `codex exec --json` trace for successful recorded completions of the exact commands you required in the latest turn, after recorded file changes.
 
-No runtime dependencies, API keys, AI calls or uploads. Python 3.9+ · MIT · release candidate.
+The local evidence checker has no external runtime dependencies, API keys, AI calls or uploads. Automatic mode launches your own Codex CLI, which uses its normal network and allowance. Python 3.9+ · MIT · release candidate.
+
+## Automatic mode (new in RC2)
+
+Configure the required checks once, then start each explicitly requested Codex task through TurnReceipt. The wrapper requests the checks after the final change, captures the JSONL stream directly, and prints an evidence report without requiring a trace file.
+
+```bash
+git clone https://github.com/kopo6o4er-lang/TurnReceipt.git
+cd TurnReceipt
+python -m pip install .
+```
+
+In your own **authorized project directory**, create `checks.json`:
+
+```json
+{"checks":[{"name":"Unit tests","command":"npm test"}]}
+```
+
+```bash
+turnreceipt run --config checks.json --workspace-write -- "Fix the login bug"
+turnreceipt run --config checks.json --html --workspace-write -- "Fix the failing test" > evidence.html
+```
+
+Use `--workspace-write` only when edits are appropriate, including builds or tests that need to write project files. Default is read-only. Replace the check with the actual command for your project; never reuse an untrusted configuration. The wrapper asks Codex to run those commands, but does not itself run test commands. Use `--no-request-checks` for evidence-only verification of an explicit task prompt.
+
+Requires an already installed, signed-in Codex CLI supporting `exec --json --ephemeral --sandbox`. It launches exactly one normal noninteractive Codex task using your existing access/allowance; the wrapper has no separate AI/API costs or credentials. The checker streams the output without writing a raw trace or reading session directories. It passes `--ephemeral` to Codex, hides raw stdout/stderr and does not print Codex's final chat reply; only the evidence report is printed. Codex itself may communicate with its service and use its existing settings. No automatic hooks, account changes or permission overrides are installed. Windows uses a native `codex.exe` and can resolve common npm launcher layouts; if unavailable, use `--codex "C:\path\to\codex.exe"`. Batch shims are never executed. If Codex fails without a visible diagnostic, run normal Codex separately to diagnose it (this may make another request).
+
+Automatic mode exits 0 only when Codex succeeds and every required check passes; 1 for missing, failed, stale or otherwise unverified evidence; 2 for invalid arguments or un-decodable/oversize captured streams; 3 for process/launch failure (actual child exit code appears in the report); 130 on interruption. It does not verify interactive TUI, desktop chats or unstated test commands. It supports a single explicitly launched task, not background monitoring of all Codex sessions.
 
 ## Try it in 60 seconds (no Codex needed)
 
@@ -26,7 +53,7 @@ codex exec --json --sandbox workspace-write "Run npm test and report the result"
 python /path/to/TurnReceipt/turnreceipt.py run.jsonl --expect "npm test"
 ```
 
-The Codex command uses your normal Codex access/allowance. TurnReceipt only reads the explicit file; it does not execute commands, open your Codex session directory, call AI or upload data. On Windows use PowerShell 7 or pipe to `Out-File -Encoding utf8` in Windows PowerShell 5.1 (UTF-8 BOM accepted). If the recorded shell wrapper differs from your expectation, specify the exact command field locally. Do not share raw logs.
+The Codex command uses your normal Codex access/allowance. In manual mode TurnReceipt only reads the explicit file; it does not execute commands, open your Codex session directory, call AI or upload data. On Windows use PowerShell 7 or pipe to `Out-File -Encoding utf8` in Windows PowerShell 5.1 (UTF-8 BOM accepted). If the recorded shell wrapper differs from your expectation, specify the exact command field locally. Do not share raw logs.
 
 ## Repeatable checks and reports
 
@@ -73,7 +100,7 @@ The source entry point works without installation. Installing may require standa
 
 ## Verification status
 
-[GitHub Actions run](https://github.com/kopo6o4er-lang/TurnReceipt/actions/runs/53025863702) · 45 local automated tests (synthetic fixtures plus CLI entry points).
+[GitHub Actions run](https://github.com/kopo6o4er-lang/TurnReceipt/actions/runs/53025863702) · 45 RC1 local automated tests (synthetic fixtures plus CLI entry points). RC2 passes 61 local tests in total, including mocked and real-subprocess tests using a synthetic fixture emitter. RC2 hosted CI and actual Codex trace compatibility still need independent confirmation.
 
 | Platform | Python 3.9 | Python 3.12 |
 |---|---|---|
@@ -81,7 +108,7 @@ The source entry point works without installation. Installing may require standa
 | Windows | Passed | Passed |
 | macOS 15 | Not verified | Not verified |
 
-The macOS jobs were cancelled before executing their steps; we do not claim macOS compatibility. The wheel was also built and installed into a fresh Python virtual environment on Linux. These checks verify the tool against fixtures, not a live Codex trace.
+The table describes RC1, not a verified hosted RC2 matrix. The macOS jobs were cancelled before executing their steps; we do not claim macOS compatibility. The wheel was also built and installed into a fresh Python virtual environment on Linux. These checks verify the tool against fixtures, not a live Codex trace.
 
 ## Important limitations
 
@@ -89,7 +116,7 @@ This is **not** a security audit, a CI replacement, proof of source authenticity
 
 The release candidate targets the documented `codex exec --json` stdout stream, not undocumented interactive-session logs. A development-environment live smoke run was blocked at CLI initialization; no actual trace was produced. Real CLI version and platform wrapper compatibility still needs validation. Unknown item types are ignored.
 
-Reference: [OpenAI's official guide to deterministic Codex trace evaluation](https://developers.openai.com/blog/eval-skills).
+References: [Codex noninteractive mode](https://developers.openai.com/codex/noninteractive), [Codex CLI reference](https://developers.openai.com/codex/cli/reference), [Codex npm executable layout](https://github.com/openai/codex/blob/main/codex-cli/bin/codex.js), and [the official guide to deterministic trace evaluation](https://developers.openai.com/blog/eval-skills).
 
 ## Help test the release candidate
 
