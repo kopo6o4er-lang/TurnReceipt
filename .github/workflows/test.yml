@@ -21,4 +21,5 @@ jobs:
       - run: python turnreceipt.py examples/passed.jsonl --config examples/checks.json --require-start --ordered --markdown
       - run: python -m pip install .
       - run: turnreceipt --version
+      - run: turnreceipt run --help
       - run: turnreceipt examples/passed.jsonl --config examples/checks.json --require-start --ordered --json
